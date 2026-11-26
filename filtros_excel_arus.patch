@@ -1,0 +1,138 @@
+--- a/src/app/features/plano-pila/plano-pila.component.ts
++++ b/src/app/features/plano-pila/plano-pila.component.ts
+@@ -1,4 +1,4 @@
+-import { Component, ElementRef, inject, signal, ViewChildren, QueryList } from '@angular/core';
++import { Component, ElementRef, computed, inject, signal, ViewChildren, QueryList } from '@angular/core';
+ import { CommonModule } from '@angular/common';
+ import { PilaFlatFileService } from './pila-flat-file-service';
+ import { UsuarioService } from '../../usuario.service';
+@@ -63,6 +63,37 @@
+ 
+    cotizantes2 = signal<any[]>([]);
+ 
++  // Filtros de la tabla y del Excel ARUS
++  filtroEps = signal<string>('TODAS');
++  filtroCotizaPension = signal<'TODOS' | 'SI' | 'NO'>('TODOS');
++
++  // EPS únicas presentes en los cotizantes cargados
++  epsDisponibles = computed(() =>
++    [...new Set(
++      this.cotizantes()
++        .map(c => c.EPS)
++        .filter((eps): eps is string => typeof eps === 'string' && eps.trim() !== '')
++    )].sort()
++  );
++
++  // La tabla y la exportación Excel utilizan esta misma colección
++  cotizantesFiltrados = computed(() => {
++    const epsSeleccionada = this.filtroEps();
++    const pensionSeleccionada = this.filtroCotizaPension();
++
++    return this.cotizantes().filter(c => {
++      const coincideEps =
++        epsSeleccionada === 'TODAS' || c.EPS === epsSeleccionada;
++
++      const coincidePension =
++        pensionSeleccionada === 'TODOS' ||
++        (pensionSeleccionada === 'SI' && c.cotizaPension === true) ||
++        (pensionSeleccionada === 'NO' && c.cotizaPension === false);
++
++      return coincideEps && coincidePension;
++    });
++  });
++
+    
+ // Configuración de novedades de la planilla
+ modoNovedad = signal<'GENERAL' | 'INDIVIDUAL'>('GENERAL');
+@@ -293,7 +324,7 @@
+ 
+     setTimeout(() => {
+       try {
+-        this.pilaService.generarExcelArus(this.empresa(), this.cotizantes());
++        this.pilaService.generarExcelArus(this.empresa(), this.cotizantesFiltrados());
+       } catch (error) {
+         console.error('Error al generar Excel:', error);
+       } finally {
+--- a/src/app/features/plano-pila/plano-pila.component.html
++++ b/src/app/features/plano-pila/plano-pila.component.html
+@@ -120,23 +120,13 @@
+         </div>
+         <div class="flex justify-between text-xs">
+           <span class="text-slate-500">Total Cotizantes:</span>
+-          <span class="font-medium text-slate-800">{{ cotizantes().length }}</span>
++          <span class="font-medium text-slate-800">{{ cotizantesFiltrados().length }}</span>
+         </div>
+        
+       </div>
+ 
+       <div class="flex flex-col gap-2">
+         <button 
+-          (click)="descargarPlano()"
+-          [disabled]="isGenerating()"
+-          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-4 rounded-xl text-xs font-medium transition-all duration-200 flex items-center justify-center gap-2 shadow-sm disabled:opacity-50">
+-          <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+-          </svg>
+-          {{ isGenerating() ? 'Generando Plano...' : 'Descargar Archivo Plano' }}
+-        </button>
+-
+-        <button 
+           (click)="descargarExcel()"
+           [disabled]="isGenerating()"
+          class="w-full bg-white hover:bg-emerald-50 active:bg-emerald-100 text-slate-700 border border-slate-200 hover:border-emerald-300 py-3 px-4 rounded-xl text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed" >         <svg class="w-4 h-4 text-emerald-600 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+@@ -154,7 +144,35 @@
+         <span class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Registro Tipo 2</span>
+       </div>
+ 
++      <!-- Filtros de cotizantes -->
++      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 border-b border-slate-200 px-5 py-4">
++        <div>
++          <label for="filtroEps" class="mb-1 block text-xs font-medium text-slate-600">EPS</label>
++          <select
++            id="filtroEps"
++            [value]="filtroEps()"
++            (change)="filtroEps.set($any($event.target).value)"
++            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
++            <option value="TODAS">Todas las EPS</option>
++            @for (eps of epsDisponibles(); track eps) {
++              <option [value]="eps">{{ eps }}</option>
++            }
++          </select>
++        </div>
+ 
++        <div>
++          <label for="filtroCotizaPension" class="mb-1 block text-xs font-medium text-slate-600">Cotiza pensión</label>
++          <select
++            id="filtroCotizaPension"
++            [value]="filtroCotizaPension()"
++            (change)="filtroCotizaPension.set($any($event.target).value)"
++            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
++            <option value="TODOS">Todos</option>
++            <option value="SI">Sí</option>
++            <option value="NO">No</option>
++          </select>
++        </div>
++      </div>
+ 
+ <div class="w-full min-w-0 overflow-x-hidden">
+   <table class="w-full table-fixed text-left border-collapse">
+@@ -177,7 +195,7 @@
+     </thead>
+ 
+     <tbody class="divide-y divide-slate-200/70 text-xs text-slate-700">
+-      @for (c of cotizantes(); track c.numDoc) {
++      @for (c of cotizantesFiltrados(); track c.numDoc) {
+         <tr class="hover:bg-indigo-50/40 transition-colors duration-150">
+           <td class="px-5 py-3">
+             <div class="font-semibold text-slate-800">
+--- a/src/app/features/plano-pila/pila-flat-file-service.ts
++++ b/src/app/features/plano-pila/pila-flat-file-service.ts
+@@ -69,7 +69,7 @@
+       c.primerNombre || '', '', '', '', '',
+       '', '', '', '', '', '', '',
+       '', '', '', '', '', 0,
+-      c.AFP, '', 'EPS002', '',
++      c.AFP, '', c.EPS || '', '',
+       'CCF05', 30, 30, 30, 30,
+       c.salarioBasico || 0, 'F', c.salarioBasico || 0, c.salarioBasico || 0, c.salarioBasico || 0,
+       c.salarioBasico || 0, 0.16, 480000, 0,

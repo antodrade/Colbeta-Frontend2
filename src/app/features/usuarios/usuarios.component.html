@@ -42,12 +42,12 @@
             <tr class="hover:bg-slate-50 transition-colors duration-150" [class.bg-slate-50]="idx % 2 !== 0">
               <td class="px-6 py-4 font-semibold text-slate-900">{{ usuario.idUser }}</td>
               <td class="px-6 py-4 whitespace-nowrap">{{ usuario.nidentificacion }}</td>
-              <td class="px-6 py-4 font-medium text-slate-900">{{ usuario.name1 }}</td>
+              <td class="px-6 py-4 font-medium text-slate-900"> {{ usuario.name1 }}</td>
               <td class="px-6 py-4">{{ usuario.lastname1 }}</td>
               <td class="px-6 py-4">{{ usuario.lastname2 }}</td>
               <td class="px-6 py-4">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
-                  {{ usuario.eps }}
+                   {{ usuario.eps.nombre }}
                 </span>
               </td>
              <td class="px-6 py-4">

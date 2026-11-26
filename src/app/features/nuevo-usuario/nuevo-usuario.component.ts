@@ -11,6 +11,8 @@ import { FirestoreService } from '../../servicios/firestore.service';
 // import { PdfScannerService } from 'src/app/servicios/pdf-scanner.service';
 // import { EmpresaService } from 'src/app/empresa.service';
 import { HttpClient } from '@angular/common/http';
+import { Eps } from '../../models/eps.interface';
+import { EpsService } from 'src/app/servicios/eps.service';
 
 @Component({
     selector: 'app-nuevo-usuario',
@@ -41,9 +43,21 @@ export class NuevoUsuarioComponent implements OnInit {
   opciones2: string[] = ['Great Features', 'Clever Sinergy', 'Soft Skills Management'];
   opcionSeleccionada2: string = '';
 
+  private epsService = inject(EpsService);
+
   fileName: string = '';
   archivo: File | null = null;
   urlFirma: string = "";
+  epsLista: Eps[]= [{codigoEps: "1",
+    nombre: "eps1",
+    regimen: "regimen1",
+    activo: true}, {codigoEps: "2",
+    nombre: "eps2",
+    regimen: "regimen2",
+    activo: true}]
+
+
+    
   private router = inject(Router);
 
   constructor(
@@ -55,7 +69,13 @@ export class NuevoUsuarioComponent implements OnInit {
     private http: HttpClient
   ) { }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+   this.epsService.obtenerListaEps().subscribe(
+    datos => {
+      this.epsLista = datos;
+    }
+   )
+   }
 
   enviar(){
 

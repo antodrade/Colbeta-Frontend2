@@ -1,3 +1,5 @@
+import { Eps } from "./eps.interface";
+
 export class Usuario {
     idUser!: number;
     nidentificacion!: string;
@@ -15,7 +17,7 @@ export class Usuario {
     email!: string;
     ciudad!: string;
     direccion!: string;
-    eps!: string;
+    eps!: Eps;
     fechaIngreso!: Date;
     urlFirma!: string;
     cotizaPension!: boolean;

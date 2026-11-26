@@ -94,7 +94,7 @@ this.usuarioService.obtenerUsuarioLista().subscribe(
       primerNombre: usuario.name1,
       primerApellido: usuario.lastname1,
       cotizaPension: usuario.cotizaPension,
-      EPS: usuario.eps
+      EPS: usuario.eps.nombre
     })
   }) 
   //this.cotizantes.set(this.cotizantesPila);
