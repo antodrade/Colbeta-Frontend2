@@ -196,6 +196,7 @@ obtenerCamposNulos(obj: any, prefijo = ''): string[] {
     this.http.get('assets/formulario-base.pdf', { responseType: 'arraybuffer' }).subscribe(async (data: ArrayBuffer) => {
       const existingPdfBytes = new Uint8Array(data);
 
+       /*
       const text31 = 'x';
       const text32 = 'x';
       const text = this.formulario.usuario.lastname1;
@@ -227,7 +228,43 @@ obtenerCamposNulos(obj: any, prefijo = ''): string[] {
       const text27 = this.formulario.empresa.departamento;
       const text28 = this.transformarFechaIng(this.formulario.fechaIng);
       const text29 = this.formulario.caja;
-      const text30 = this.formulario.cargo;
+      const text30 = this.formulario.cargo; 
+      */
+
+      //Alberto Barros Aguancha Soft 01-nov-26
+    const text31 = 'x';
+    const text32 = 'x';
+    const text = 'Barros';
+    const text2 = 'Aguancha';
+    const text3 = 'Alberto';
+    const text4 = 'Carlos';
+    const text5 = 'CC';
+    const text6 = '1.065.576.643';
+    const text7 = '             x'
+    const text8 = '2  5 0 6 1 9 8  5'
+    const text9 = 'ARL SURA';
+    const text10 = 'Colfondos';
+    const text11 = '1750905'
+    const text12 = 'Calle 96 # 45-24'
+    const text13 = '3412384';
+    const text14 = '3003342152';
+    const text15 = 'albertobar443@gmail.com';
+    const text16 = 'Barranquilla';
+    const text17 = 'x';
+    const text18 = '';
+    const text19 = 'Atlántico';
+    const text20 = 'Soft Skills Management SAS'
+    const text21 = 'N    I    T'
+    const text22 = '901813325';
+    const text23 = 'cra 52 # 74-80'
+    const text24 = '3452012'
+    const text25 = 'softskillsmanagementcol@gmail.com';
+    const text26 = 'Barranquilla'
+    const text27 = 'Atlántico'
+    const text28 = '0   1   1   1   2   0   2   6'
+    const text29 = 'Comfamiliar del Atlántico'
+    const text30 = 'Cargo: Asesor comercial'
+
 
       const x31 = 70;
       const y31 = 662;

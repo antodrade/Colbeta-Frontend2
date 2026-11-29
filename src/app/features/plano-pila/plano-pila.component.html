@@ -155,6 +155,70 @@
       </div>
 
 
+<div class="px-5 py-4 border-b border-slate-200 bg-slate-50/60">
+ <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+
+  <!-- Filtro EPS-->
+   <div class="flex-1 min-w-0">
+    <label for="filtroEps" class="block text-xs font-medium text-slate-600 mb-1">
+      FILTRAR POR EPS
+       </label>
+      <select id="filtroEps"
+      [value]="filtroEps()"
+      (change)="filtroEps.set($any($event.target).value)"
+      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+      <option value="TODAS">TODAS LAS EPS</option>
+      @for (eps of EpsDisponibles(); track eps.codigoEps){
+        <option [value]="eps.codigoEps"
+        class="bg-white text-slate-900">
+          {{ eps.nombre }}
+        </option>
+      } 
+      </select> 
+   </div>
+
+   <!-- Filtro CotizaPension-->
+    <div class=" flex-1 min-w-0">
+      <label for="filtroPension" class="block text-sm font-medium text-slate-600 mb-1">
+        Cotiza Pensión
+      </label>
+      <select
+      id="filtroPension"
+      [value]="filtroCotizaPension()"
+      (change)="filtroCotizaPension.set($any($event.target).value)"
+      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+      >
+      <option value="TODOS">TODOS</option>
+      <option value="SI">SI COTIZA</option>
+      <option value="NO">NO COTIZA</option>
+      </select>
+    </div> 
+
+    <!--Limpiar Filtros-->
+  <button
+  type="button"
+  (click)="limpiarFiltros()"
+  class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100  "
+  >
+    Limpiar Filtros
+  </button>
+
+   </div>
+
+  <p>
+    Mostrando
+    <strong> {{ cotizantesFiltrados().length }} </strong>
+    de
+    <strong> {{ cotizantes().length }} </strong> 
+    cotizantes
+
+  </p>
+
+
+</div>
+
+
+
 <div class="overflow-x-auto">
   <table class="w-full min-w-[680px] text-left border-collapse">
     <thead class="bg-slate-100/70 text-slate-600 uppercase text-[10px] font-semibold tracking-wider border-b border-slate-200">
@@ -168,7 +232,7 @@
     </thead>
 
     <tbody class="divide-y divide-slate-200/70 text-xs text-slate-700">
-      @for (c of cotizantes(); track c.numDoc) {
+      @for (c of cotizantesFiltrados(); track c.numDoc) {
         <tr class="hover:bg-indigo-50/40 transition-colors duration-150">
           <td class="px-5 py-3">
             <div class="font-semibold text-slate-800">

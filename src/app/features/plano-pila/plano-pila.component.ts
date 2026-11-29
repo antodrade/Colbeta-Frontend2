@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PilaFlatFileService } from './pila-flat-file-service';
 import { UsuarioService } from '../../usuario.service';
@@ -63,6 +63,41 @@ export class PlanoPilaComponent {
 
    cotizantes2 = signal<any[]>([]);
 
+   filtroEps= signal<string>('TODAS');
+   filtroCotizaPension= signal<'TODOS' | 'SI' | 'NO' >('TODOS');
+
+   EpsDisponibles = computed(() => {
+  const epsMap = new Map<string,string>();
+  this.cotizantes().forEach(c => {
+    if(c.codigoEps){
+      epsMap.set(c.codigoEps, c.EPS)
+    }
+  });
+
+  return Array.from(epsMap, ([codigoEps, nombre]) => ({
+codigoEps,
+nombre
+  }));
+});
+
+cotizantesFiltrados = computed(()=>{
+  const codigoEps = this.filtroEps();
+  const pension = this.filtroCotizaPension();
+
+  return this.cotizantes().filter(c => {
+   const coincideEps = codigoEps === 'TODAS' || c.codigoEps === codigoEps
+   const coincidePension = pension === 'TODOS' || (pension === 'SI' && c.cotizaPension === true ) ||
+    (pension === 'NO'  && c.cotizaPension === false );
+
+     return coincideEps && coincidePension;
+  });
+});
+
+limpiarFiltros(): void{
+this.filtroEps.set('TODAS');
+this.filtroCotizaPension.set('TODOS');
+}
+
    
 // Configuración de novedades de la planilla
 modoNovedad = signal<'GENERAL' | 'INDIVIDUAL'>('GENERAL');
@@ -94,8 +129,9 @@ this.usuarioService.obtenerUsuarioLista().subscribe(
       primerNombre: usuario.name1,
       primerApellido: usuario.lastname1,
       cotizaPension: usuario.cotizaPension,
-      EPS: usuario.eps.nombre
-    })
+      EPS: usuario.eps?.nombre ?? '',
+      codigoEps: usuario.eps?.codigoEps ??  ''
+    });
   }) 
   //this.cotizantes.set(this.cotizantesPila);
   console.log("console despues del forEach", this.cotizantesPila);
@@ -180,7 +216,7 @@ tipoNovedadSeleccionada(c: any): TipoNovedad | 'HEREDAR' {
 
     setTimeout(() => {
       try {
-        this.pilaService.generarExcelArus(this.empresa(), this.cotizantes());
+        this.pilaService.generarExcelArus(this.empresa(), this.cotizantesFiltrados());
       } catch (error) {
         console.error('Error al generar Excel:', error);
       } finally {

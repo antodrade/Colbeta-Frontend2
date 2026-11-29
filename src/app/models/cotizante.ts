@@ -3,5 +3,7 @@ export class Cotizante {
       primerNombre!: string;
       primerApellido!: string;
       cotizaPension!: boolean;
-      EPS!: string;   
+      codigoEps!: string;
+      EPS!: string; 
+ 
 }
