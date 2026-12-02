@@ -289,7 +289,52 @@
         "
         class="block w-full min-w-[120px] rounded-md border border-slate-200 px-2 py-1 text-[11px] text-slate-600"
         aria-label="Fecha de novedad">
+            <select
+   [value]="tipoNovedadSeleccionada2(c)"
+      (change)="
+        $any($event.target).value === 'HEREDAR'
+          ? quitarExcepcion(c)
+          : actualizarSegundaNovedad(
+              c,
+              $any($event.target).value
+            )
+      "
+      class="block w-full min-w-[120px] rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+      <option value="HEREDAR">Seleccionar</option>
+     @if(obtenerNovedad(c).tipo === 'RET') {<option value="ING">Ingreso</option>}
+     @else{<option value="RET">Retiro</option>}
+    </select>
     }
+  @if (obtenerSegundaNovedad(c).tipo === 'ING' ||
+         obtenerSegundaNovedad(c).tipo === 'RET') {
+      <input
+        type="date"
+        [value]="obtenerSegundaNovedad(c).fecha"
+        (change)="
+          actualizarSegundaNovedad(
+            c,
+            obtenerSegundaNovedad(c).tipo,
+            $any($event.target).value
+          )
+        "
+        class="block w-full min-w-[120px] rounded-md border border-slate-200 px-2 py-1 text-[11px] text-slate-600"
+        aria-label="Fecha de novedad">
+          <!--   <select
+   [value]="tipoNovedadSeleccionada2(c)"
+      (change)="
+        $any($event.target).value === 'HEREDAR'
+          ? quitarExcepcion(c)
+          : actualizarSegundaNovedad(
+              c,
+              $any($event.target).value
+            )
+      "
+      class="block w-full min-w-[120px] rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600">
+      <option value="HEREDAR">Seleccionar</option>
+     @if(obtenerNovedad(c).tipo === 'RET') {<option value="ING">Ingreso</option>}
+     @else{<option value="RET">Retiro</option>} 
+    </select> -->
+    } 
   </div>
 </td>
 

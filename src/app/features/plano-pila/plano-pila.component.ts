@@ -111,7 +111,7 @@ fechaNovedadGeneral = signal<string>('');
 
 novedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
 
-
+segundaNovedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
 
 
   
@@ -162,6 +162,23 @@ obtenerNovedad(c: any): NovedadCotizante {
   return { tipo: 'NINGUNA', fecha: '' };
 }
 
+obtenerSegundaNovedad(c: any): NovedadCotizante {
+  const individual = this.segundaNovedadesIndividuales()[String(c.numDoc)];
+
+  if (individual) {
+    return individual;
+  }
+
+  if (this.modoNovedad() === 'GENERAL') {
+    return {
+      tipo: this.novedadGeneral(),
+      fecha: this.fechaNovedadGeneral()
+    };
+  }
+
+  return { tipo: 'NINGUNA', fecha: '' };
+}
+
 actualizarNovedad(
   c: any,
   tipo: TipoNovedad | null,
@@ -170,6 +187,19 @@ actualizarNovedad(
   const clave = String(c.numDoc);
 
   this.novedadesIndividuales.update(actuales => ({
+    ...actuales,
+    [clave]: { tipo, fecha }
+  }));
+}
+
+actualizarSegundaNovedad(
+  c: any,
+  tipo: TipoNovedad | null,
+  fecha = ''
+): void {
+  const clave = String(c.numDoc);
+
+  this.segundaNovedadesIndividuales.update(actuales => ({
     ...actuales,
     [clave]: { tipo, fecha }
   }));
@@ -187,6 +217,10 @@ quitarExcepcion(c: any): void {
 
 tipoNovedadSeleccionada(c: any): TipoNovedad | 'HEREDAR' {
   return this.novedadesIndividuales()[String(c.numDoc)]?.tipo ?? 'HEREDAR';
+}
+
+tipoNovedadSeleccionada2(c: any): TipoNovedad | 'HEREDAR' {
+  return this.segundaNovedadesIndividuales()[String(c.numDoc)]?.tipo ?? 'HEREDAR';
 }
   
 
