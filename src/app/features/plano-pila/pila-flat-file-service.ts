@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import * as XLSX from 'xlsx';
 
 @Injectable({
@@ -42,7 +42,7 @@ export class PilaFlatFileService {
   /**
    * Genera la plantilla .xlsx oficial para Arus con 4 filas
    */
-  generarExcelArus(empresa: any, cotizantes: any[]): void {
+  generarExcelArus(empresa: any, cotizantes: any[], novedadesIndividuales: Signal<Record<any,any>>): void {
     const fila1Header = [
       'Tipo de Registro', 'Modalidad de la Planilla', 'Secuencia', 'Nombre o Razón Social del Aportante',
       'Tipo Documento', 'Nº de Identificación', 'Digito de Verificación', 'Tipo Planilla',
@@ -63,13 +63,15 @@ export class PilaFlatFileService {
 
     const fila3Header = this.HEADERS_REGISTRO_2;
 
-    const filasCotizantes = cotizantes.map((c, index) => [
-      2, index + 1, c.tipoDocumento || 'CC', c.numDoc || '', 1,
-      0, '', '', 8, 1, c.primerApellido || '', '',
-      c.primerNombre || '', '', '', '', '',
+    const filasCotizantes = cotizantes.map((c, index) => 
+    { const novedad = novedadesIndividuales()[c.numDoc];
+      console.log(novedad)
+     return [2, index + 1, c.tipoDocumento || 'CC', c.numDoc || '', 1,
+      c.cotizaPension ? 0 : 3 ,  c.tipoDocumento !== 'CC' && c.cotizaPension === false  ? 'x' : '' , '' , 8, 1, c.primerApellido || '', '',
+      c.primerNombre || '', '' , novedad.tipo === 'ING' ? 'x' : '', novedad.tipo === 'RET' ? 'x' : '', '',
       '', '', '', '', '', '', '',
       '', '', '', '', '', 0,
-      c.AFP, '', 'EPS002', '',
+      c.AFP, '', c.EPS, '',
       'CCF05', 30, 30, 30, 30,
       c.salarioBasico || 0, 'F', c.salarioBasico || 0, c.salarioBasico || 0, c.salarioBasico || 0,
       c.salarioBasico || 0, 0.16, 480000, 0,
@@ -86,7 +88,7 @@ export class PilaFlatFileService {
       '', '', '', '',
       '', '', 0,
       240, '', 1692001
-    ]);
+    ]});
 
     const matrixData = [fila1Header, fila2Data, fila3Header, ...filasCotizantes];
 

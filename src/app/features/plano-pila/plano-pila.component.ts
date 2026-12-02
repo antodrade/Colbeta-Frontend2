@@ -130,7 +130,8 @@ this.usuarioService.obtenerUsuarioLista().subscribe(
       primerApellido: usuario.lastname1,
       cotizaPension: usuario.cotizaPension,
       EPS: usuario.eps?.nombre ?? '',
-      codigoEps: usuario.eps?.codigoEps ??  ''
+      codigoEps: usuario.eps?.codigoEps ??  '',
+      tipoDocumento : usuario.tipoDoc
     });
   }) 
   //this.cotizantes.set(this.cotizantesPila);
@@ -216,7 +217,7 @@ tipoNovedadSeleccionada(c: any): TipoNovedad | 'HEREDAR' {
 
     setTimeout(() => {
       try {
-        this.pilaService.generarExcelArus(this.empresa(), this.cotizantesFiltrados());
+        this.pilaService.generarExcelArus(this.empresa(), this.cotizantesFiltrados(), this.novedadesIndividuales);
       } catch (error) {
         console.error('Error al generar Excel:', error);
       } finally {

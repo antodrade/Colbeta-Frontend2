@@ -5,5 +5,6 @@ export class Cotizante {
       cotizaPension!: boolean;
       codigoEps!: string;
       EPS!: string; 
+      tipoDocumento!: string;
  
 }
