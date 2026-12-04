@@ -1,14 +1,16 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PilaFlatFileService } from './pila-flat-file-service';
 import { UsuarioService } from '../../usuario.service';
 import { Usuario } from '../../models/usuario';
 import { Cotizante } from '../../models/cotizante';
+import { CalculadoraPlanillaService } from 'src/app/servicios/calculadora-planilla.service';
+import { PreparadorPlanillaService } from '../../servicios/preparador-planilla.service';
 
 
-type TipoNovedad = 'NINGUNA' | 'ING' | 'RET';
+ type TipoNovedad = 'NINGUNA' | 'ING' | 'RET';
 
-interface NovedadCotizante {
+export interface NovedadCotizante {
   tipo: TipoNovedad | null;
   fecha: string;
 }
@@ -19,10 +21,13 @@ interface NovedadCotizante {
   imports: [CommonModule],
   templateUrl: './plano-pila.component.html'
 })
+
 export class PlanoPilaComponent {
   private pilaService = inject(PilaFlatFileService);
 
   private usuarioService = inject(UsuarioService);
+
+  
   //public usuario = inject(Usuario);
   usuarios: Usuario[] = []
   cotizantesPila: Cotizante[] = [];
@@ -113,7 +118,9 @@ novedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
 
 segundaNovedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
 
+calculadoraPlanilla = inject(CalculadoraPlanillaService);
 
+preparadorPlanilla = inject(PreparadorPlanillaService);
   
 
 
@@ -246,12 +253,25 @@ tipoNovedadSeleccionada2(c: any): TipoNovedad | 'HEREDAR' {
     }, 500);
   }
 
+
+  generarDescargarExcel(): void {
+    this.isGenerating.set(true);
+    setTimeout(()=>{
+    try{
+      this.cal
+    }
+    catch{}
+    finally{}
+    }, 500)
+  }
+
   descargarExcel(): void {
     this.isGenerating.set(true);
-
+   // this.calcularDiasNovedad.calcularDias(this.obtenerNovedad(this.cotizantesFiltrados()['12720303']),this.obtenerSegundaNovedad(this.cotizantesFiltrados()['12720303']));
     setTimeout(() => {
       try {
-        this.pilaService.generarExcelArus(this.empresa(), this.cotizantesFiltrados(), this.novedadesIndividuales);
+        
+        this.pilaService.generarExcelArus(this.empresa(), this.cotizantesFiltrados(), this.novedadesIndividuales, this.segundaNovedadesIndividuales);
       } catch (error) {
         console.error('Error al generar Excel:', error);
       } finally {

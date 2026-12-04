@@ -1,10 +1,15 @@
-import { Injectable, Signal } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
 import * as XLSX from 'xlsx';
+import { CalculadoraPlanillaService } from '../../servicios/calculadora-planilla.service';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class PilaFlatFileService {
+
+  calcularDiasNovedad = inject(CalculadoraPlanillaService);
+
 
   // Nombres de las 98 columnas de Arus / Res. 2388
   private readonly HEADERS_REGISTRO_2 = [
@@ -42,7 +47,7 @@ export class PilaFlatFileService {
   /**
    * Genera la plantilla .xlsx oficial para Arus con 4 filas
    */
-  generarExcelArus(empresa: any, cotizantes: any[], novedadesIndividuales: Signal<Record<any,any>>): void {
+  generarExcelArus(empresa: any, cotizantes: any[], novedadesIndividuales: Signal<Record<any,any>>, novedadesIndividuales2: Signal<Record<any,any>> ): void {
     const fila1Header = [
       'Tipo de Registro', 'Modalidad de la Planilla', 'Secuencia', 'Nombre o Razón Social del Aportante',
       'Tipo Documento', 'Nº de Identificación', 'Digito de Verificación', 'Tipo Planilla',
@@ -65,14 +70,16 @@ export class PilaFlatFileService {
 
     const filasCotizantes = cotizantes.map((c, index) => 
     { const novedad = novedadesIndividuales()[c.numDoc];
+      const novedad2 = novedadesIndividuales2()[c.numDoc];
       console.log(novedad)
+      const dias = this.calcularDiasNovedad.calcularDias(novedad, novedad2)
      return [2, index + 1, c.tipoDocumento || 'CC', c.numDoc || '', 1,
       c.cotizaPension ? 0 : 3 ,  c.tipoDocumento !== 'CC' && c.cotizaPension === false  ? 'x' : '' , '' , 8, 1, c.primerApellido || '', '',
-      c.primerNombre || '', '' , novedad.tipo === 'ING' ? 'x' : '', novedad.tipo === 'RET' ? 'x' : '', '',
+      c.primerNombre || '', '' , (novedad.tipo  === 'ING' || novedad2.tipo  === 'RET') ? 'x' : '', (novedad2.tipo  === 'ING' || novedad2.tipo  === 'RET') ? 'x' : '', '',
       '', '', '', '', '', '', '',
       '', '', '', '', '', 0,
       c.AFP, '', c.EPS, '',
-      'CCF05', 30, 30, 30, 30,
+      'CCF05', dias, dias, dias, dias,
       c.salarioBasico || 0, 'F', c.salarioBasico || 0, c.salarioBasico || 0, c.salarioBasico || 0,
       c.salarioBasico || 0, 0.16, 480000, 0,
       0, 0, 0, 0,
