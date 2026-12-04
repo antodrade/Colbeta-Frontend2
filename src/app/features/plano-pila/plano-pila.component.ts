@@ -27,6 +27,24 @@ export class PlanoPilaComponent {
 
   private usuarioService = inject(UsuarioService);
 
+  // Configuración de novedades de la planilla
+modoNovedad = signal<'GENERAL' | 'INDIVIDUAL'>('GENERAL');
+
+novedadGeneral = signal<'NINGUNA' | 'ING' | 'RET'>('NINGUNA');
+
+fechaNovedadGeneral = signal<string>('');
+
+
+
+
+novedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
+
+segundaNovedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
+
+calculadoraPlanilla = inject(CalculadoraPlanillaService);
+
+preparadorPlanilla = inject(PreparadorPlanillaService);
+
   
   //public usuario = inject(Usuario);
   usuarios: Usuario[] = []
@@ -104,23 +122,7 @@ this.filtroCotizaPension.set('TODOS');
 }
 
    
-// Configuración de novedades de la planilla
-modoNovedad = signal<'GENERAL' | 'INDIVIDUAL'>('GENERAL');
 
-novedadGeneral = signal<'NINGUNA' | 'ING' | 'RET'>('NINGUNA');
-
-fechaNovedadGeneral = signal<string>('');
-
-
-
-
-novedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
-
-segundaNovedadesIndividuales = signal<Record<string, NovedadCotizante>>({});
-
-calculadoraPlanilla = inject(CalculadoraPlanillaService);
-
-preparadorPlanilla = inject(PreparadorPlanillaService);
   
 
 
@@ -254,14 +256,18 @@ tipoNovedadSeleccionada2(c: any): TipoNovedad | 'HEREDAR' {
   }
 
 
-  generarDescargarExcel(): void {
+  generaryDescargarExcel(): void {
     this.isGenerating.set(true);
     setTimeout(()=>{
     try{
-      this.cal
+      this.preparadorPlanilla.organizarPlanilla(this.empresa(), this.cotizantesFiltrados(), this.novedadesIndividuales, this.segundaNovedadesIndividuales)
     }
-    catch{}
-    finally{}
+    catch(error){
+      console.error('Error al organizar la planilla: ', error)
+    }
+    finally{
+      this.isGenerating.set(false);
+    }
     }, 500)
   }
 

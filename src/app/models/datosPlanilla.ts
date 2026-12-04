@@ -1,4 +1,4 @@
 export interface DatosPlanilla{
-    dias: number;
+    dias?: number;
 
 }
